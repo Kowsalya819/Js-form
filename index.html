@@ -1,0 +1,151 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta http-equiv="X-UA-Compatible" content="IE=edge">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Login Form</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+
+    <!--FireBase SDK-->
+    <script defer src="https://www.gstatic.com/firebasejs/8.10.1/firebase.js"></script>
+    <script defer src="https://www.gstatic.com/firebasejs/8.10.1/firebase-auth.js"></script>
+    <script defer src="https://www.gstatic.com/firebasejs/8.10.1/firebase-firestore.js"></script>
+</head>
+<body>
+    <div class="2X1:container mx-auto bg-gray-600">
+        <div class="w-[90%] mx-auto flex justify-center items-center h-screen">
+            <div class="p-8 bg-white/20 rounded-lg border shadow-2X1">
+                <h1 class="text-center font-bold text-[40px] text-white">LOGIN</h1>
+                <hr>
+                <form class="flex flex-col gap-5 mt-5 " id="form">
+                    <div class="space-y-1">
+                        <label class="text-white font-medium" for="email">Email</label> 
+                        <br>
+                        <input class="px-2 py-2 rounded-md" type="text" name="email" id="email" required>
+                        <p id="errorEmail"></p>
+                    </div>
+               
+                    <div class="space-y-1">
+                        <label class="text-white font-medium" for="password">Password</label>
+                        <br>
+                        <input class="px-2 py-2 rounded-md" type="password" name="pass" id="pass" required>
+                        <p id="errorPass"></p>
+                    </div>
+            
+                    <div class="flex justify-center">
+                        <button class="bg-green-700  py-3 px-6 text-white rounded-lg ">Login</button>
+                    </div>
+               </form>
+            </div>
+
+        </div>
+    </div>
+    <script>
+        var form = document.getElementById("form");
+        var email = document.getElementById("email");
+        var pass = document.getElementById("pass");
+        var errorPass = document.getElementById("errorPass");
+        var errorEmail = document.getElementById("errorEmail");
+
+        function dataSaver(email, pass){
+             // Your web app's Firebase configuration
+              const firebaseConfig = {
+                apiKey: "AIzaSyBlG1LZulBE-AmXLvMhRV5jb4aHLLTlYe8",
+                authDomain: "mern-project-2bb1e.firebaseapp.com",
+                databaseURL: "https://mern-project-2bb1e-default-rtdb.asia-southeast1.firebasedatabase.app",
+                projectId: "mern-project-2bb1e",
+                storageBucket: "mern-project-2bb1e.firebasestorage.app",
+                messagingSenderId: "202392433333",
+                appId: "1:202392433333:web:8383e31d02e7366c4c84fc"
+            };
+
+           firebase.initializeApp(firebaseConfig);
+           const db = firebase.database().ref("ReqForm 2");
+            db.push({
+             email: email,
+             password: pass,
+            });
+
+        }
+       
+
+        email.addEventListener("input", (e)=> {
+            console.log(e.target.value);
+             const emailRegex = /^\S+@\S+\.\S+$/ ;
+
+             if (e.target.value == "") {
+                errorEmail.textContent = "Required";
+             }else if (!e.target.value.match(emailRegex)) {
+                errorEmail.textContent = "Try using this format yournamr@gmail.com"
+             } else {
+                errorEmail.textContent = "";
+             }
+        });
+
+        pass.addEventListener("input", (e)=> {
+            console.log(e.target.value);
+            const passRegex = /^(?=.*?[A-Z])(?=.*?[a-z])(?=.*?[0-9])(?=.*?[#?!@$%^&*-]).{8,}$/
+            const upperRegex = /(?=.*?[A-Z])/;
+            const lowerRegex = /(?=.*?[a-z])/ ;
+            const digitRegex = /(?=.*?[0-9])/ ;
+            const specialRegex = /(?=.*?[#?!@$%^&*-])/ ;
+            
+            
+
+            if (e.target.value == ""){
+                errorPass.textContent = "Required";
+            }else if(!e.target.value.match(lowerRegex)) {
+                errorPass.textContent = "At least one lowercase ";
+            }else if(!e.target.value.match(digitRegex)) {
+                errorPass.textContent = "At least one digit";
+            }else if(!e.target.value.match(specialRegex)) {
+                errorPass.textContent = "At least one special character";
+            }else if(!e.target.value.match(upperRegex)){
+                errorPass.textContent = "At least one uppercase";
+            }else if(!e.target.value.match(passRegex)) {
+                errorPass.textContent = "Try using this format Coding@123";
+            }else {
+                errorPass.textContent = "";
+            }
+           
+        });
+
+        form.addEventListener("submit",(e)=> {
+            e.preventDefault();
+            var valid = advanceValidation(email.value, pass.value);
+            if(valid) {
+                dataSaver(email.value , pass.value);
+                console.log("Data is send to the DB");
+            }
+        });
+        
+        function advanceValidation(email, pass) {
+            const emailRegex = /^\S+@\S+\.\S+$/
+            const passRegex = /^(?=.*?[A-Z])(?=.*?[a-z])(?=.*?[0-9])(?=.*?[#?!@$%^&*-]).{8,}$/
+
+            const valid = true;
+          if(email.match(emailRegex)) {
+                console.log(email);
+                errorEmail.textContent = "";
+            }else{
+                console.log("false");
+                errorEmail.textContent = "Try using the format yourname@gamail.com";
+                valid = false;
+               }
+           if(pass.match(passRegex)) {
+                console.log(pass);
+                errorEmail.textContent = "";
+           }else{
+                console.log("false");
+                errorPass.textContent = "Try using the format coding@123";
+                valid = false;
+            }
+             return valid;
+        }
+
+
+    </script>
+</body>
+</html>
+
